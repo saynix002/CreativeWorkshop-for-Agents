@@ -4494,8 +4494,8 @@ def video_audio_match_mix(inp, s, out_dir, reference=None, blueprint=None):
     return {"video": result}
 
 
-def video_composite_waveform(inp, s, out_dir):
-    return waveform_overlay_mod.waveform_overlay(sys.modules[__name__], inp, s, out_dir)
+def video_composite_waveform(inp, s, out_dir, audio=None):
+    return waveform_overlay_mod.waveform_overlay(sys.modules[__name__], inp, s, out_dir, audio=audio)
 
 
 HANDLERS = {
