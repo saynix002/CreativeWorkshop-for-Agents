@@ -125,6 +125,7 @@ bindings:
   - video.transform.reframe@1
   - video.transform.rotate@1
   - video.transform.scale@1
+  - video.composite.waveform@1
   - video.transition.crossfade@1
 
 version: 0.11.0

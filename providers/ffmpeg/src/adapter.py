@@ -35,6 +35,7 @@ import speed_ramp as ramps  # noqa: E402
 import camera_move as moves  # noqa: E402
 import auto_clip as clipping  # noqa: E402
 import slideshow as slides  # noqa: E402
+import waveform_overlay as waveform_overlay_mod  # noqa: E402
 
 PROVIDER = "ffmpeg"
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
@@ -4493,6 +4494,10 @@ def video_audio_match_mix(inp, s, out_dir, reference=None, blueprint=None):
     return {"video": result}
 
 
+def video_composite_waveform(inp, s, out_dir):
+    return waveform_overlay_mod.waveform_overlay(sys.modules[__name__], inp, s, out_dir)
+
+
 HANDLERS = {
     "audio.analyze.loudness": ("audio", audio_analyze_loudness),
     "audio.analyze.clipping": ("audio", audio_analyze_clipping),
@@ -4592,6 +4597,7 @@ HANDLERS = {
     "video.transform.rotate": ("video", video_transform_rotate),
     "video.transform.scale": ("video", video_transform_scale),
     "video.transition.crossfade": ("video", video_transition_crossfade),
+    "video.composite.waveform": ("video", video_composite_waveform),
 }
 
 

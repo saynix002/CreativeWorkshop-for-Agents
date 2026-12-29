@@ -5356,5 +5356,48 @@ class BeforeAfterTests(VideoFixture):
             self.compare(self.film("a.mp4", "red"), self.clip("s.wav", "-f", "lavfi", "-i", "sine=d=1"), True)
 
 
+
+class Job2_waveform_overlay(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="cw-job2-")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def invoke(self, settings=None, path=None):
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+        src = path or os.path.join(root, "conformance", "fixtures", "video", "clip.mp4")
+        out = tempfile.mkdtemp(dir=self.tmp)
+        return adapter.invoke({
+            "capability": "video.composite.waveform@1",
+            "inputs": {"video": {"path": src}},
+            "settings": settings or {},
+            "output_dir": out,
+        })
+
+    def test_runs(self):
+        result = self.invoke()
+        self.assertTrue(result["outputs"])
+
+    def test_is_deterministic(self):
+        a = self.invoke()
+        b = self.invoke()
+        pa = next(iter(a["outputs"].values()))["path"]
+        pb = next(iter(b["outputs"].values()))["path"]
+        with open(pa, "rb") as fa, open(pb, "rb") as fb:
+            self.assertEqual(fa.read(), fb.read())
+
+    def test_rejects_bad_settings(self):
+        bad = {
+            "audio.edit.reverse": {"fade": 9},
+            "video.transform.flip": {"direction": "diagonal"},
+            "audio.generate.metronome": {"bpm": 10},
+            "video.generate.countdown": {"start": 99},
+            "video.composite.waveform": {"height": 4},
+            "audio.analyze.stereo-balance": {"width_warn_db": 99},
+        }["video.composite.waveform"]
+        with self.assertRaises(Exception):
+            self.invoke(bad)
+
 if __name__ == "__main__":
     unittest.main()
